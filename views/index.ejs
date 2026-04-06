@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Regen-Check Pro</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 50px auto; line-height: 1.6; }
+        .rain-item { background: #f0f7ff; padding: 10px; border-left: 5px solid #007bff; margin: 5px 0; }
+        .no-rain { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>☔ Regen-Checker</h1>
+    <form action="/check-rain" method="POST">
+        <input type="text" name="city" placeholder="Stadt (z.B. Berlin)" required>
+        <button type="submit">Checken</button>
+    </form>
+
+    <% if (result) { %>
+        <hr>
+        <% if (result.error) { %>
+            <p class="error"><%= result.error %></p>
+        <% } else { %>
+            <h2>Vorhersage für <%= result.city %> (<%= result.date %>)</h2>
+            
+            <% if (result.willRain) { %>
+                <p>⚠️ Es wird morgen regnen!</p>
+                <% result.details.forEach(slot => { %>
+                    <div class="rain-item">
+                        <strong>🕑 <%= slot.time %> Uhr:</strong> 
+                        <%= slot.description %> (<%= slot.amount %> mm Niederschlag)
+                    </div>
+                <% }) %>
+            <% } else { %>
+                <p class="no-rain">☀️ Kein Regen für morgen gemeldet!</p>
+            <% } %>
+            <br/>
+            <h3>Wetter im Detail für morgen:</h3>
+            <% result.alldetails.forEach(slot => { %>
+                <div class="rain-item">
+                    <strong>🕑 <%= slot.dt_txt.split(' ')[1].substring(0, 5) %> Uhr:</strong> 
+                    <%= slot.weather[0].description %> (<%= slot.rain ? slot.rain['3h'] : 0 %> mm Niederschlag)
+                    %>  (<%= slot.main.temp %>°C %>)
+                </div>
+            <% }) %>
+        <% } %>
+    <% } %>
+</body>
+</html>
